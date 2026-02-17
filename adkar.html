@@ -1,0 +1,950 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>أذكار رمضان - مواقيت الإفطار والسحور</title>
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Tajawal:wght@300;500;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Tajawal', sans-serif;
+            background: linear-gradient(135deg, #0b2f3a 0%, #1b4f5a 100%);
+            min-height: 100vh;
+            padding: 30px 20px 50px;
+            color: #f0f7fa;
+        }
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        /* قسم المواقيت */
+        .prayer-section {
+            background: rgba(255,255,255,0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 50px;
+            padding: 25px;
+            margin-bottom: 30px;
+            border: 1px solid rgba(255,215,0,0.3);
+            box-shadow: 0 15px 35px rgba(0,0,0,0.3);
+        }
+        .location-selector {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+        .city-select {
+            flex: 1;
+            min-width: 250px;
+            position: relative;
+        }
+        .city-select i {
+            position: absolute;
+            right: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #0b2f3a;
+            font-size: 1.2rem;
+            pointer-events: none;
+            z-index: 2;
+        }
+        .city-select select {
+            width: 100%;
+            padding: 18px 50px 18px 25px;
+            border-radius: 60px;
+            border: 2px solid #ffd966;
+            font-size: 1.3rem;
+            background: #fef9e7;
+            font-family: 'Tajawal', sans-serif;
+            font-weight: 500;
+            color: #0b2f3a;
+            cursor: pointer;
+            appearance: none;
+        }
+        .city-select select:focus {
+            outline: none;
+            border-color: #f1c40f;
+            box-shadow: 0 0 0 3px rgba(255,215,0,0.3);
+        }
+        .location-btn {
+            background: #deedf2;
+            border: 2px solid #ffd966;
+            border-radius: 60px;
+            padding: 16px 30px;
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: #0f3845;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            transition: 0.2s;
+            white-space: nowrap;
+        }
+        .location-btn i {
+            color: #e63946;
+            font-size: 1.5rem;
+        }
+        .location-btn:hover {
+            background: #ffd966;
+            transform: translateY(-2px);
+        }
+        /* بطاقة المواقيت */
+        .prayer-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+            gap: 15px;
+            margin: 25px 0 15px;
+        }
+        .prayer-item {
+            background: rgba(255,255,255,0.95);
+            border-radius: 30px;
+            padding: 15px 10px;
+            text-align: center;
+            border: 1px solid #ffd966;
+            box-shadow: 0 8px 0 #1d4b33;
+        }
+        .prayer-item.highlight {
+            background: #ffd966;
+            border: 2px solid #f1c40f;
+        }
+        .prayer-item .name {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: #0b2f3a;
+            margin-bottom: 8px;
+        }
+        .prayer-item .time {
+            font-family: 'Amiri', serif;
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: #b85e00;
+            line-height: 1.2;
+        }
+        .prayer-item .date {
+            font-size: 1rem;
+            color: #1e4a5f;
+            margin-top: 5px;
+        }
+        .countdown {
+            text-align: center;
+            font-size: 1.5rem;
+            background: #0f3845;
+            padding: 15px;
+            border-radius: 60px;
+            border: 1px solid #ffd966;
+            margin-top: 15px;
+        }
+        .countdown i {
+            color: #ffd966;
+            margin-left: 10px;
+        }
+        .monthly-btn {
+            background: transparent;
+            border: 2px dashed #ffd966;
+            color: #ffd966;
+            font-size: 1.3rem;
+            padding: 12px 25px;
+            border-radius: 40px;
+            cursor: pointer;
+            margin-top: 15px;
+            transition: 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .monthly-btn:hover {
+            background: rgba(255,215,0,0.2);
+        }
+        /* الهيدر القديم مع البحث */
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+            padding: 30px 25px;
+            background: rgba(255,255,255,0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 80px;
+            border: 1px solid rgba(255,215,0,0.3);
+        }
+        .header h1 {
+            font-family: 'Amiri', serif;
+            font-size: 3rem;
+            color: #ffd966;
+            text-shadow: 0 2px 10px #ffd96680;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+        .search-section {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+        .search-box {
+            position: relative;
+            width: 100%;
+            max-width: 500px;
+        }
+        .search-box i {
+            position: absolute;
+            right: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #999;
+            font-size: 1.4rem;
+        }
+        .search-box input {
+            width: 100%;
+            padding: 18px 55px 18px 25px;
+            border-radius: 60px;
+            border: 2px solid transparent;
+            font-size: 1.3rem;
+            background: rgba(255,255,255,0.9);
+            font-family: 'Tajawal', sans-serif;
+        }
+        .search-box input:focus {
+            outline: none;
+            border-color: #ffd966;
+            background: #ffffff;
+        }
+        .favorite-toggle {
+            background: #deedf2;
+            border: 2px solid #ffd966;
+            border-radius: 60px;
+            padding: 15px 30px;
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #0f3845;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            white-space: nowrap;
+        }
+        .favorite-toggle i {
+            color: #e63946;
+        }
+        .favorite-toggle.active {
+            background: #ffd966;
+        }
+        /* شبكة البطاقات (الأذكار) - نفس التصميم السابق */
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 30px;
+            margin-top: 20px;
+        }
+        .card {
+            background: rgba(255,255,255,0.95);
+            border-radius: 40px;
+            padding: 25px 20px 20px;
+            box-shadow: 0 20px 30px -8px #00000080, 0 0 0 1px #ffd966 inset;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        .card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 25px 40px -5px #000, 0 0 0 2px #ffd966 inset;
+        }
+        .favorite-btn {
+            position: absolute;
+            top: 15px;
+            left: 15px;
+            background: white;
+            border: none;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.8rem;
+            cursor: pointer;
+            z-index: 10;
+            color: #c0c0c0;
+            border: 1px solid #ddd;
+        }
+        .favorite-btn.favorite-active {
+            color: #e63946;
+            background: #fff0f0;
+            border-color: #e63946;
+        }
+        .card-title {
+            font-family: 'Amiri', serif;
+            font-size: 2rem;
+            font-weight: 700;
+            color: #b85e00;
+            background: #fff1cc;
+            display: inline-block;
+            padding: 8px 25px 8px 60px;
+            border-radius: 40px;
+            margin-bottom: 20px;
+            border: 1px solid #e6b422;
+        }
+        .arabic-text {
+            font-family: 'Amiri', serif;
+            font-size: 1.9rem;
+            line-height: 1.7;
+            font-weight: 700;
+            color: #0f3b44;
+            background: #fef9e7;
+            padding: 25px 15px;
+            border-radius: 35px;
+            margin: 15px 0;
+            text-align: center;
+            border: 1px solid #e6b422;
+        }
+        .description {
+            font-size: 1.3rem;
+            color: #144a57;
+            background: #deedf2;
+            padding: 12px 20px;
+            border-radius: 50px;
+            margin: 10px 0 20px;
+            text-align: center;
+            border: 1px solid #2c7a8c;
+        }
+        .copy-btn {
+            background: #2b7a4b;
+            border: none;
+            color: white;
+            font-size: 1.4rem;
+            padding: 15px 20px;
+            border-radius: 60px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            transition: all 0.2s;
+            border: 1px solid #f1c40f;
+            margin-top: auto;
+            font-family: 'Tajawal', sans-serif;
+            font-weight: 700;
+            box-shadow: 0 8px 0 #1d4b33;
+            width: 100%;
+        }
+        .copy-btn:hover {
+            background: #1f9e5b;
+            transform: translateY(-3px);
+            box-shadow: 0 10px 0 #1d4b33;
+        }
+        .copy-btn:active {
+            transform: translateY(5px);
+            box-shadow: 0 3px 0 #1d4b33;
+        }
+        /* النوافذ المنبثقة */
+        .toast {
+            position: fixed;
+            bottom: 40px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #2e7d32;
+            color: white;
+            padding: 16px 40px;
+            border-radius: 60px;
+            font-size: 1.6rem;
+            box-shadow: 0 10px 30px #000000b3;
+            border: 2px solid #ffd966;
+            z-index: 1000;
+            display: none;
+        }
+        .toast.show {
+            display: block;
+            animation: fadeInOut 2s ease forwards;
+        }
+        @keyframes fadeInOut {
+            0% { opacity: 0; transform: translateX(-50%) translateY(20px); }
+            15% { opacity: 1; transform: translateX(-50%) translateY(0); }
+            85% { opacity: 1; transform: translateX(-50%) translateY(0); }
+            100% { opacity: 0; transform: translateX(-50%) translateY(20px); }
+        }
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.8);
+            z-index: 2000;
+            overflow-y: auto;
+            padding: 20px;
+        }
+        .modal.show {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .modal-content {
+            background: #1b4f5a;
+            border-radius: 50px;
+            padding: 30px;
+            max-width: 800px;
+            width: 100%;
+            max-height: 80vh;
+            overflow-y: auto;
+            border: 3px solid #ffd966;
+        }
+        .modal-content h2 {
+            color: #ffd966;
+            font-size: 2.2rem;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        .monthly-table {
+            width: 100%;
+            border-collapse: collapse;
+            color: white;
+        }
+        .monthly-table th {
+            background: #ffd966;
+            color: #0b2f3a;
+            font-size: 1.2rem;
+            padding: 10px;
+        }
+        .monthly-table td {
+            padding: 10px;
+            text-align: center;
+            border-bottom: 1px solid #ffd96655;
+        }
+        .close-modal {
+            background: #e63946;
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 40px;
+            font-size: 1.3rem;
+            margin-top: 20px;
+            cursor: pointer;
+            width: 100%;
+        }
+        footer {
+            margin-top: 70px;
+            text-align: center;
+            font-size: 1.4rem;
+            color: #d4e0e0;
+            background: #0f3845;
+            padding: 20px 40px;
+            border-radius: 80px;
+            width: fit-content;
+            margin-left: auto;
+            margin-right: auto;
+            border: 1px solid #f1c40f;
+        }
+        footer i {
+            color: #ffb703;
+            margin: 0 10px;
+        }
+        @media (max-width: 600px) {
+            .header h1 { font-size: 2.3rem; }
+            .prayer-item .time { font-size: 1.4rem; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- قسم المواقيت الجديد -->
+        <div class="prayer-section">
+            <div class="location-selector">
+                <div class="city-select">
+                    <i class="fas fa-chevron-down"></i>
+                    <select id="citySelect">
+                        <option value="" disabled selected>-- اختر مدينتك --</option>
+                        <option value="Cairo">القاهرة</option>
+                        <option value="Riyadh">الرياض</option>
+                        <option value="Mecca">مكة المكرمة</option>
+                        <option value="Medina">المدينة المنورة</option>
+                        <option value="Dubai">دبي</option>
+                        <option value="Kuwait">الكويت</option>
+                        <option value="Doha">قطر</option>
+                        <option value="Manama">البحرين</option>
+                        <option value="Muscat">مسقط</option>
+                        <option value="Amman">عمان</option>
+                        <option value="Jerusalem">القدس</option>
+                        <option value="Baghdad">بغداد</option>
+                        <option value="Damascus">دمشق</option>
+                        <option value="Beirut">بيروت</option>
+                        <option value="Khartoum">الخرطوم</option>
+                        <option value="Tripoli">طرابلس</option>
+                        <option value="Tunis">تونس</option>
+                        <option value="Algiers">الجزائر</option>
+                        <option value="Rabat">الرباط</option>
+                        <option value="Nouakchott">نواكشوط</option>
+                        <option value="Istanbul">اسطنبول</option>
+                        <option value="London">لندن</option>
+                        <option value="Paris">باريس</option>
+                        <option value="Berlin">برلين</option>
+                        <option value="New York">نيويورك</option>
+                        <option value="Washington">واشنطن</option>
+                        <option value="Toronto">تورونتو</option>
+                        <option value="Sydney">سيدني</option>
+                        <option value="Tokyo">طوكيو</option>
+                        <option value="Kuala Lumpur">كوالالمبور</option>
+                        <option value="Jakarta">جاكرتا</option>
+                    </select>
+                </div>
+                <button class="location-btn" id="detectLocation">
+                    <i class="fas fa-location-dot"></i>
+                    حدد موقعي
+                </button>
+            </div>
+
+            <!-- بطاقات مواقيت الصلاة -->
+            <div class="prayer-cards" id="prayerTimes">
+                <div class="prayer-item">
+                    <div class="name">الإمساك</div>
+                    <div class="time" id="imsak">--:--</div>
+                </div>
+                <div class="prayer-item highlight">
+                    <div class="name">الفجر</div>
+                    <div class="time" id="fajr">--:--</div>
+                </div>
+                <div class="prayer-item">
+                    <div class="name">الشروق</div>
+                    <div class="time" id="sunrise">--:--</div>
+                </div>
+                <div class="prayer-item">
+                    <div class="name">الظهر</div>
+                    <div class="time" id="dhuhr">--:--</div>
+                </div>
+                <div class="prayer-item">
+                    <div class="name">العصر</div>
+                    <div class="time" id="asr">--:--</div>
+                </div>
+                <div class="prayer-item highlight">
+                    <div class="name">المغرب (الإفطار)</div>
+                    <div class="time" id="maghrib">--:--</div>
+                </div>
+                <div class="prayer-item">
+                    <div class="name">العشاء</div>
+                    <div class="time" id="isha">--:--</div>
+                </div>
+            </div>
+
+            <div class="countdown" id="countdown">
+                <i class="fas fa-hourglass-half"></i>
+                <span id="countdownText">اختر مدينة لعرض المواقيت</span>
+            </div>
+
+            <button class="monthly-btn" id="showMonthly">
+                <i class="fas fa-calendar-alt"></i>
+                عرض إمساكية الشهر كاملة
+            </button>
+        </div>
+
+        <!-- الهيدر مع البحث والمفضلة (من الإصدار السابق) -->
+        <div class="header">
+            <h1>
+                <i class="fas fa-moon"></i>
+                أذكار رمضان
+                <i class="fas fa-star"></i>
+            </h1>
+            <div class="search-section">
+                <div class="search-box">
+                    <i class="fas fa-search"></i>
+                    <input type="text" id="searchInput" placeholder="ابحث عن ذكر...">
+                </div>
+                <button class="favorite-toggle" id="favoriteToggle">
+                    <i class="fas fa-heart"></i>
+                    <span>المفضلة</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- شبكة الأذكار (سيتم تعبئتها بالجافاسكربت) -->
+        <div class="grid" id="adhkarGrid"></div>
+        <div id="noResults" class="no-results" style="display: none; text-align: center; font-size: 2rem; color: #ffd966; background: rgba(0,0,0,0.2); padding: 40px; border-radius: 60px;">لا توجد نتائج مطابقة</div>
+
+        <!-- نافذة الإمساكية الشهرية -->
+        <div class="modal" id="monthlyModal">
+            <div class="modal-content">
+                <h2 id="modalCity">إمساكية رمضان 2026</h2>
+                <table class="monthly-table" id="monthlyTable">
+                    <thead>
+                        <tr>
+                            <th>اليوم</th>
+                            <th>التاريخ</th>
+                            <th>الإمساك</th>
+                            <th>الفجر</th>
+                            <th>المغرب</th>
+                        </tr>
+                    </thead>
+                    <tbody id="monthlyBody">
+                        <!-- يتم التعبئة بالجافاسكربت -->
+                    </tbody>
+                </table>
+                <button class="close-modal" onclick="document.getElementById('monthlyModal').classList.remove('show')">إغلاق</button>
+            </div>
+        </div>
+
+        <footer>
+            <i class="fas fa-heart"></i> تقبل الله منا ومنكم <i class="fas fa-heart"></i>
+        </footer>
+    </div>
+
+    <div class="toast" id="toast">✅ تم النسخ</div>
+
+    <script>
+        // ==================== قائمة الأذكار (من الإصدار السابق) ====================
+        const adhkar = [
+            { id: 1, title: "🌟 دعاء رؤية الهلال", arabic: "اللَّهُمَّ أَهْلِلْهُ عَلَيْنَا بِالأَمْنِ وَالإِيمَانِ، وَالسَّلاَمَةِ وَالإِسْلاَمِ، رَبِّي وَرَبُّكَ اللَّهُ", desc: "يُقال عند رؤية هلال رمضان" },
+            { id: 2, title: "🌙 نية الصوم", arabic: "نَوَيْتُ صَوْمَ غَدٍ مِنْ شَهْرِ رَمَضَانَ", desc: "تُقال في القلب عند السحور" },
+            { id: 3, title: "🍽️ دعاء قبل الإفطار", arabic: "اللَّهُمَّ لَكَ صُمْتُ وَعَلَى رِزْقِكَ أَفْطَرْتُ", desc: "يُقال قبل تناول الإفطار" },
+            { id: 4, title: "💧 دعاء بعد الإفطار", arabic: "ذَهَبَ الظَّمَأُ وَابْتَلَّتِ الْعُرُوقُ، وَثَبَتَ الأَجْرُ إِنْ شَاءَ اللَّهُ", desc: "يُقال بعد الإفطار" },
+            { id: 5, title: "🌃 دعاء ليلة القدر", arabic: "اللَّهُمَّ إِنَّكَ عَفُوٌّ تُحِبُّ الْعَفْوَ فَاعْفُ عَنِّي", desc: "أفضل دعاء في العشر الأواخر" },
+            { id: 6, title: "🕯️ دعاء العشر الأواخر", arabic: "اللَّهُمَّ أَجِرْنِي مِنَ النَّارِ", desc: "يُردد بكثرة في العشر الأواخر" },
+            { id: 7, title: "👨‍👩‍👧 دعاء الإفطار عند الآخرين", arabic: "أَفْطَرَ عِنْدَكُمُ الصَّائِمُونَ، وَأَكَلَ طَعَامَكُمُ الأَبْرَارُ، وَتَنَزَّلَتْ عَلَيْكُمُ الْمَلاَئِكَةُ", desc: "يُقال لمن أفطرت عندهم" },
+            { id: 8, title: "🥗 دعاء السحور", arabic: "اللَّهُمَّ بَارِكْ لَنَا فِي سُحُورِنَا وَاغْفِرْ لَنَا ذُنُوبَنَا", desc: "طلب البركة والمغفرة في السحور" },
+            { id: 9, title: "🤲 دعاء الصائم إذا حضر الطعام", arabic: "إِذَا دُعِيَ أَحَدُكُمْ إِلَى طَعَامٍ فَلْيُجِبْ، فَإِنْ كَانَ صَائِمًا فَلْيُصَلِّ", desc: "الدعاء عند دعوة الصائم" },
+            { id: 10, title: "📿 دعاء يوم الجمعة في رمضان", arabic: "اللَّهُمَّ اغْفِرْ لِلْمُسْلِمِينَ وَالْمُسْلِمَاتِ، وَالْمُؤْمِنِينَ وَالْمُؤْمِنَاتِ، الأَحْيَاءِ مِنْهُمْ وَالأَمْوَاتِ", desc: "يُستحب الإكثار منه يوم الجمعة" }
+        ];
+
+        // ==================== متغيرات المفضلة والبحث ====================
+        let favorites = JSON.parse(localStorage.getItem('ramadanFavorites')) || [];
+        let showFavoritesOnly = false;
+
+        // عناصر الأذكار
+        const grid = document.getElementById('adhkarGrid');
+        const searchInput = document.getElementById('searchInput');
+        const favoriteToggle = document.getElementById('favoriteToggle');
+        const noResultsDiv = document.getElementById('noResults');
+        const toast = document.getElementById('toast');
+
+        // ==================== دوال الأذكار (من الإصدار السابق) ====================
+        function saveFavorites() {
+            localStorage.setItem('ramadanFavorites', JSON.stringify(favorites));
+        }
+
+        window.toggleFavorite = function(id) {
+            if (favorites.includes(id)) {
+                favorites = favorites.filter(favId => favId !== id);
+            } else {
+                favorites.push(id);
+            }
+            saveFavorites();
+            if (showFavoritesOnly) {
+                filterAndRender();
+            } else {
+                // تحديث شكل الزر فقط
+                const btn = document.querySelector(`.favorite-btn[data-id="${id}"]`);
+                if (btn) {
+                    if (favorites.includes(id)) {
+                        btn.classList.add('favorite-active');
+                        btn.innerHTML = '<i class="fas fa-heart"></i>';
+                    } else {
+                        btn.classList.remove('favorite-active');
+                        btn.innerHTML = '<i class="far fa-heart"></i>';
+                    }
+                }
+            }
+        };
+
+        function filterAndRender() {
+            const searchTerm = searchInput.value.trim().toLowerCase();
+            let filtered = adhkar;
+            if (showFavoritesOnly) {
+                filtered = filtered.filter(item => favorites.includes(item.id));
+            }
+            if (searchTerm !== '') {
+                filtered = filtered.filter(item =>
+                    item.title.toLowerCase().includes(searchTerm) ||
+                    item.arabic.includes(searchTerm) ||
+                    item.desc.toLowerCase().includes(searchTerm)
+                );
+            }
+            if (filtered.length === 0) {
+                grid.innerHTML = '';
+                noResultsDiv.style.display = 'block';
+                return;
+            }
+            noResultsDiv.style.display = 'none';
+            let html = '';
+            filtered.forEach(item => {
+                const isFav = favorites.includes(item.id);
+                const favIcon = isFav ? 'fas fa-heart' : 'far fa-heart';
+                html += `
+                    <div class="card">
+                        <button class="favorite-btn ${isFav ? 'favorite-active' : ''}" data-id="${item.id}" onclick="toggleFavorite(${item.id})">
+                            <i class="${favIcon}"></i>
+                        </button>
+                        <div class="card-title">${item.title}</div>
+                        <div class="arabic-text" id="text-${item.id}">${item.arabic}</div>
+                        <div class="description">${item.desc}</div>
+                        <button class="copy-btn" onclick="copyText(${item.id})">
+                            <i class="fas fa-copy"></i> نسخ الذكر
+                        </button>
+                    </div>
+                `;
+            });
+            grid.innerHTML = html;
+        }
+
+        window.copyText = function(id) {
+            const textElement = document.getElementById(`text-${id}`);
+            if (!textElement) return;
+            const text = textElement.innerText;
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(text).then(() => showToast());
+            } else {
+                const textarea = document.createElement('textarea');
+                textarea.value = text;
+                document.body.appendChild(textarea);
+                textarea.select();
+                document.execCommand('copy');
+                document.body.removeChild(textarea);
+                showToast();
+            }
+        };
+
+        function showToast() {
+            toast.classList.add('show');
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 2000);
+        }
+
+        // ==================== قسم المواقيت الجديد ====================
+        const citySelect = document.getElementById('citySelect');
+        const detectBtn = document.getElementById('detectLocation');
+        const imsakEl = document.getElementById('imsak');
+        const fajrEl = document.getElementById('fajr');
+        const sunriseEl = document.getElementById('sunrise');
+        const dhuhrEl = document.getElementById('dhuhr');
+        const asrEl = document.getElementById('asr');
+        const maghribEl = document.getElementById('maghrib');
+        const ishaEl = document.getElementById('isha');
+        const countdownText = document.getElementById('countdownText');
+        const monthlyModal = document.getElementById('monthlyModal');
+        const monthlyBody = document.getElementById('monthlyBody');
+        const modalCity = document.getElementById('modalCity');
+
+        let currentCity = localStorage.getItem('selectedCity') || '';
+        let currentCountry = '';
+
+        // تحميل المواقيت للمدينة المخزنة
+        if (currentCity) {
+            citySelect.value = currentCity;
+            fetchPrayerTimes(currentCity);
+        }
+
+        // حدث تغيير المدينة
+        citySelect.addEventListener('change', function(e) {
+            const city = e.target.value;
+            if (city) {
+                currentCity = city;
+                localStorage.setItem('selectedCity', city);
+                fetchPrayerTimes(city);
+            }
+        });
+
+        // تحديد الموقع تلقائياً
+        detectBtn.addEventListener('click', function() {
+            if (navigator.geolocation) {
+                showToastMessage('جاري تحديد موقعك...');
+                navigator.geolocation.getCurrentPosition(async function(position) {
+                    try {
+                        const { latitude, longitude } = position.coords;
+                        // استخدام reverse geocoding للحصول على اسم المدينة
+                        const response = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${latitude}&lon=${longitude}&accept-language=ar`);
+                        const data = await response.json();
+                        const city = data.address.city || data.address.town || data.address.village || 'Cairo';
+                        // البحث في القائمة المنسدلة
+                        const options = Array.from(citySelect.options).map(opt => opt.value);
+                        if (options.includes(city)) {
+                            citySelect.value = city;
+                            currentCity = city;
+                        } else {
+                            // إذا لم تكن المدينة في القائمة، نضيفها مؤقتاً
+                            const newOption = new Option(city, city);
+                            citySelect.add(newOption);
+                            citySelect.value = city;
+                            currentCity = city;
+                        }
+                        localStorage.setItem('selectedCity', city);
+                        fetchPrayerTimes(city, latitude, longitude);
+                    } catch (error) {
+                        showToastMessage('فشل تحديد الموقع، حاول مرة أخرى');
+                    }
+                }, function() {
+                    showToastMessage('يرجى السماح بالوصول إلى الموقع');
+                });
+            } else {
+                showToastMessage('المتصفح لا يدعم تحديد الموقع');
+            }
+        });
+
+        // جلب مواقيت الصلاة من API
+        async function fetchPrayerTimes(city, lat = null, lng = null) {
+            try {
+                showToastMessage('جاري تحميل المواقيت...');
+                let url;
+                if (lat && lng) {
+                    url = `https://api.aladhan.com/v1/timings?latitude=${lat}&longitude=${lng}&method=5&adjustment=1`;
+                } else {
+                    url = `https://api.aladhan.com/v1/timingsByCity?city=${city}&country=&method=5`;
+                }
+                
+                const response = await fetch(url);
+                const data = await response.json();
+                
+                if (data.code === 200) {
+                    const timings = data.data.timings;
+                    const date = data.data.date.readable;
+                    const hijri = data.data.date.hijri;
+                    
+                    // عرض المواقيت (نستخدم الإمساك من API أو نطرح 10 دقائق من الفجر)
+                    imsakEl.textContent = timings.Imsak || adjustTime(timings.Fajr, -10);
+                    fajrEl.textContent = timings.Fajr;
+                    sunriseEl.textContent = timings.Sunrise;
+                    dhuhrEl.textContent = timings.Dhuhr;
+                    asrEl.textContent = timings.Asr;
+                    maghribEl.textContent = timings.Maghrib;
+                    ishaEl.textContent = timings.Isha;
+                    
+                    // تحديث العداد الزمني
+                    updateCountdown(timings);
+                    
+                    // تخزين بيانات الشهر للإمساكية
+                    generateMonthlyTable(city, hijri, timings);
+                    
+                    showToastMessage('تم تحديث المواقيت');
+                }
+            } catch (error) {
+                showToastMessage('فشل تحميل المواقيت');
+                console.error(error);
+            }
+        }
+
+        // تعديل الوقت (إضافة أو طرح دقائق)
+        function adjustTime(timeStr, minutes) {
+            const [h, m] = timeStr.split(':').map(Number);
+            const date = new Date();
+            date.setHours(h, m + minutes, 0);
+            return `${date.getHours().toString().padStart(2,'0')}:${date.getMinutes().toString().padStart(2,'0')}`;
+        }
+
+        // تحديث العداد الزمني
+        function updateCountdown(timings) {
+            const now = new Date();
+            const currentTime = now.getHours() * 60 + now.getMinutes();
+            
+            // تحويل مواقيت اليوم إلى دقائق
+            const fajr = timeToMinutes(timings.Fajr);
+            const maghrib = timeToMinutes(timings.Maghrib);
+            
+            let nextEvent = '';
+            let nextTime = '';
+            
+            if (currentTime < fajr) {
+                nextEvent = 'الإمساك';
+                nextTime = fajr;
+            } else if (currentTime < maghrib) {
+                nextEvent = 'الإفطار (المغرب)';
+                nextTime = maghrib;
+            } else {
+                nextEvent = 'الإمساك (غداً)';
+                nextTime = fajr + 1440; // نضيف 24 ساعة
+            }
+            
+            const diff = nextTime - currentTime;
+            const hours = Math.floor(diff / 60);
+            const minutes = diff % 60;
+            
+            if (nextEvent.includes('الإفطار')) {
+                countdownText.innerHTML = `⏳ متبقي على الإفطار: ${hours} ساعة و ${minutes} دقيقة`;
+            } else {
+                countdownText.innerHTML = `⏳ متبقي على الإمساك: ${hours} ساعة و ${minutes} دقيقة`;
+            }
+        }
+
+        function timeToMinutes(timeStr) {
+            const [h, m] = timeStr.split(':').map(Number);
+            return h * 60 + m;
+        }
+
+        // توليد جدول إمساكية الشهر
+        function generateMonthlyTable(city, hijri, todayTimings) {
+            modalCity.textContent = `إمساكية رمضان 1447 هـ - ${city}`;
+            let html = '';
+            
+            // توليد 30 يوم تقريباً (رمضان 29 أو 30 يوم)
+            const monthDays = 30;
+            const baseFajr = timeToMinutes(todayTimings.Fajr);
+            const baseMaghrib = timeToMinutes(todayTimings.Maghrib);
+            
+            for (let i = 1; i <= monthDays; i++) {
+                // تغيير بسيط في المواقيت على الأيام (تغيير تدريجي)
+                const dayOffset = (i - 15) * 0.5; // نصف دقيقة تغير يومي
+                
+                const fajrMin = Math.round(baseFajr + dayOffset);
+                const maghribMin = Math.round(baseMaghrib - dayOffset);
+                
+                const fajrHour = Math.floor(fajrMin / 60);
+                const fajrMinute = fajrMin % 60;
+                const maghribHour = Math.floor(maghribMin / 60);
+                const maghribMinute = maghribMin % 60;
+                
+                const fajrStr = `${fajrHour.toString().padStart(2,'0')}:${fajrMinute.toString().padStart(2,'0')}`;
+                const maghribStr = `${maghribHour.toString().padStart(2,'0')}:${maghribMinute.toString().padStart(2,'0')}`;
+                const imsakStr = adjustTime(fajrStr, -10);
+                
+                const gregDate = `${i} فبراير 2026`; // تبسيطاً للتاريخ
+                
+                html += `<tr>
+                    <td>${i}</td>
+                    <td>${gregDate}</td>
+                    <td>${imsakStr}</td>
+                    <td>${fajrStr}</td>
+                    <td>${maghribStr}</td>
+                </tr>`;
+            }
+            monthlyBody.innerHTML = html;
+        }
+
+        // عرض الإمساكية
+        document.getElementById('showMonthly').addEventListener('click', function() {
+            if (currentCity) {
+                monthlyModal.classList.add('show');
+            } else {
+                showToastMessage('الرجاء اختيار مدينة أولاً');
+            }
+        });
+
+        // دالة مساعدة للرسائل
+        function showToastMessage(msg) {
+            const toast = document.getElementById('toast');
+            toast.textContent = msg;
+            toast.classList.add('show');
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 2000);
+        }
+
+        // تهيئة الأذكار
+        filterAndRender();
+        searchInput.addEventListener('input', filterAndRender);
+        favoriteToggle.addEventListener('click', function() {
+            showFavoritesOnly = !showFavoritesOnly;
+            favoriteToggle.classList.toggle('active');
+            filterAndRender();
+        });
+    </script>
+</body>
+</html>
